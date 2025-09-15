@@ -39,23 +39,26 @@ public class AuthService {
 
     @Transactional
     public ApiResponse<?> registerUser(RegisterRequest registerRequest) {
-        // Kiểm tra username đã tồn tại
         if (userRepository.existsByUsername(registerRequest.getUsername())) {
             return ApiResponse.error("Username đã tồn tại. Vui lòng chọn username khác.");
         }
 
-        // Kiểm tra số điện thoại đã tồn tại
         if (userRepository.existsByPhone(registerRequest.getPhone())) {
             return ApiResponse.error("Số điện thoại đã được sử dụng. Vui lòng sử dụng số điện thoại khác.");
         }
 
-        // Tạo user mới
         User user = new User();
         user.setUsername(registerRequest.getUsername());
         user.setPhone(registerRequest.getPhone());
         user.setPassword(passwordEncoder.encode(registerRequest.getPassword()));
-        user.setRole(registerRequest.isHost() ? User.Role.HOST : User.Role.USER);
-        user.setAvatar("/images/default-avatar.png"); // Avatar mặc định
+        user.setAvatar("/images/default-avatar.png");
+
+        if (registerRequest.isHost()) {
+            user.setRole(User.Role.HOST);
+            user.setHostStatus(User.HostStatus.PENDING);
+        } else {
+            user.setRole(User.Role.USER);
+        }
 
         userRepository.save(user);
 
@@ -89,13 +92,11 @@ public class AuthService {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại"));
 
-        // Kiểm tra số điện thoại đã được sử dụng bởi user khác
         if (!user.getPhone().equals(request.getPhone()) &&
                 userRepository.existsByPhone(request.getPhone())) {
             return ApiResponse.error("Số điện thoại đã được sử dụng bởi tài khoản khác.");
         }
 
-        // Cập nhật thông tin
         if (request.getFullName() != null) {
             user.setFullName(request.getFullName());
         }
@@ -118,17 +119,14 @@ public class AuthService {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResourceNotFoundException("Người dùng không tồn tại"));
 
-        // Kiểm tra mật khẩu hiện tại
         if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
             return ApiResponse.error("Mật khẩu hiện tại không đúng.");
         }
 
-        // Kiểm tra mật khẩu mới không được giống mật khẩu cũ
         if (passwordEncoder.matches(request.getNewPassword(), user.getPassword())) {
             return ApiResponse.error("Mật khẩu mới không được trùng với mật khẩu cũ.");
         }
 
-        // Cập nhật mật khẩu
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
 

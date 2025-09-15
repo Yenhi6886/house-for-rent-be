@@ -50,6 +50,9 @@ public class User implements UserDetails {
     @Enumerated(EnumType.STRING)
     private AuthProvider provider = AuthProvider.LOCAL;
 
+    @Enumerated(EnumType.STRING)
+    private HostStatus hostStatus;
+
     private String providerId;
 
     private boolean enabled = true;
@@ -69,6 +72,10 @@ public class User implements UserDetails {
 
     public enum AuthProvider {
         LOCAL, GOOGLE
+    }
+
+    public enum HostStatus {
+        PENDING, APPROVED, REJECTED
     }
 
     // Constructors
@@ -221,5 +228,13 @@ public class User implements UserDetails {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public HostStatus getHostStatus() {
+        return hostStatus;
+    }
+
+    public void setHostStatus(HostStatus hostStatus) {
+        this.hostStatus = hostStatus;
     }
 }
