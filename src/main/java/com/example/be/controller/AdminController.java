@@ -1,6 +1,7 @@
 package com.example.be.controller;
 
 import com.example.be.dto.response.ApiResponse;
+import com.example.be.dto.response.HostSummaryResponse;
 import com.example.be.dto.response.UserDetailResponse;
 import com.example.be.dto.response.UserSummaryResponse;
 import com.example.be.service.AdminService;
@@ -37,5 +38,29 @@ public class AdminController {
     public ResponseEntity<ApiResponse<Void>> toggleUserLockStatus(@PathVariable Long userId) {
         adminService.toggleUserStatus(userId);
         return ResponseEntity.ok(ApiResponse.success("Thay đổi trạng thái tài khoản thành công"));
+    }
+
+    @GetMapping("/hosts")
+    public ResponseEntity<ApiResponse<Page<HostSummaryResponse>>> getAllHosts(@PageableDefault(size = 10, sort = "createdAt") Pageable pageable) {
+        Page<HostSummaryResponse> hosts = adminService.getAllHosts(pageable);
+        return ResponseEntity.ok(ApiResponse.success("Lấy danh sách chủ nhà thành công", hosts));
+    }
+
+    @PutMapping("/hosts/{hostId}/approve")
+    public ResponseEntity<ApiResponse<Void>> approveHost(@PathVariable Long hostId) {
+        adminService.approveHost(hostId);
+        return ResponseEntity.ok(ApiResponse.success("Duyệt chủ nhà thành công"));
+    }
+
+    @PutMapping("/hosts/{hostId}/reject")
+    public ResponseEntity<ApiResponse<Void>> rejectHost(@PathVariable Long hostId) {
+        adminService.rejectHost(hostId);
+        return ResponseEntity.ok(ApiResponse.success("Từ chối chủ nhà thành công"));
+    }
+
+    @PutMapping("/hosts/{hostId}/toggle-lock")
+    public ResponseEntity<ApiResponse<Void>> toggleHostLockStatus(@PathVariable Long hostId) {
+        adminService.toggleHostLockStatus(hostId);
+        return ResponseEntity.ok(ApiResponse.success("Thay đổi trạng thái khóa chủ nhà thành công"));
     }
 }

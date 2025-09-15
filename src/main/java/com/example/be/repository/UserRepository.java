@@ -26,6 +26,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Page<User> findAllByRoleIn(Collection<User.Role> roles, Pageable pageable);
 
+    Page<User> findAllByRole(User.Role role, Pageable pageable);
+
     // Admin queries
     List<User> findByUsernameContaining(String username);
 
